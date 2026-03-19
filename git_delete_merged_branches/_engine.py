@@ -196,30 +196,37 @@ class DeleteMergedBranches:
         return cls._filter_git_config(git_config, cls._PATTERN_REMOTE_ENABLED)
 
     def _find_branches_merged_using_git_branch_merged(
-        self, required_target_branches, remote_name: str | None
-    ) -> set[str]:
-        if remote_name is None:
-            find_branches_that_were_merged_into = self._git.find_merged_local_branches_for
-        else:
-            find_branches_that_were_merged_into = partial(
-                self._git.find_merged_remote_branches_for, remote_name
-            )
+            self, required_target_branches, remote_name: str | None
+        ) -> set[str]:
+            """Find branches that are truly (not just defacto) merged to all required target branches.
+        
+            Uses "git branch --merged" to detect merge status.
+            """
+            if remote_name is None:
+                candidate_branches = set(self._git.find_local_branches())
+            else:
+                candidate_branches = set(self._git.find_remote_branches_at(remote_name))
 
-        if len(required_target_branches) == 1:
-            target_branch = next(iter(required_target_branches))
-            branches_merged_to_all_required_targets = set(
-                find_branches_that_were_merged_into(target_branch)
-            )
-        else:
-            branches_merged_to_all_required_targets = reduce(
-                and_,
-                (
-                    set(find_branches_that_were_merged_into(target_branch))
-                    for target_branch in required_target_branches
-                ),
-            )
+            # Remove required target branches from candidates
+            candidate_branches -= set(required_target_branches)
 
-        return branches_merged_to_all_required_targets
+            if not candidate_branches:
+                return set()
+
+            branches_merged_to_all_required_targets = set()
+
+            for candidate_branch in sorted(candidate_branches):
+                # Check if the candidate branch is merged to ALL required target branches
+                all_merged = True
+                for target_branch in sorted(required_target_branches):
+                    if not self._git.is_merged(candidate_branch, target_branch):
+                        all_merged = False
+                        break
+            
+                if all_merged:
+                    branches_merged_to_all_required_targets.add(candidate_branch)
+
+            return branches_merged_to_all_required_targets
 
     def _has_been_squash_merged_into(self, target_branch, topic_branch) -> bool:
         """
