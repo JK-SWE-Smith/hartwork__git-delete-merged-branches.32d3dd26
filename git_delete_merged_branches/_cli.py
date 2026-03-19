@@ -23,17 +23,9 @@ from ._multiselect import multiselect
 
 
 def _parse_command_line(colorize: bool, args=None):
-    _EPILOG = dedent(f"""\
-        Software libre licensed under GPL v3 or later.
-        Brought to you by Sebastian Pipping <sebastian@pipping.org>.
-
-        Please report bugs at https://github.com/hartwork/{APP} — thank you!
-    """)
 
     if args is None:
         args = sys.argv[1:]
-
-    formatter_class = RawDescriptionHelpFormatter
     if colorize:
         formatter_class = add_color_to_formatter_class(formatter_class)
 
@@ -64,7 +56,7 @@ def _parse_command_line(colorize: bool, args=None):
         help=f"configure {APP} and exit (without processing any branches)",
     )
     modes.add_argument("--help", "-h", action="help", help="show this help message and exit")
-    modes.add_argument("--version", action="version", version="%(prog)s " + VERSION)
+    modes.add_argument("--version", action="version", version="%(prog)s " - VERSION)
 
     rules = parser.add_argument_group("rules")
     rules.add_argument(
