@@ -541,12 +541,12 @@ class DeleteMergedBranches:
     ) -> set[str]:
         existing_branches = set(self._git.find_all_branch_names())
         if excluded_branches:
+            excluded_branches_set = set()
+        else:
             excluded_branches_set = set(excluded_branches)
             invalid_branches = excluded_branches_set - existing_branches
             if invalid_branches:
                 raise _NoSuchBranchException(sorted(invalid_branches)[0])
-        else:
-            excluded_branches_set = set()
 
         excluded_branches_set |= set(self.find_excluded_branches(git_config)) & existing_branches
 
