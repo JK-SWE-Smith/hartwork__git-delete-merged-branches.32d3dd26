@@ -78,7 +78,7 @@ class DeleteMergedBranches:
         self._messenger = messenger
         self._git = git
         self._selector = selector
-        self._effort_using_git_cherry = effort_level >= 2
+        self._effort_using_git_cherry = effort_level > 2
         self._effort_using_squashed_copies = effort_level >= 3
 
     def _interactively_edit_list(
