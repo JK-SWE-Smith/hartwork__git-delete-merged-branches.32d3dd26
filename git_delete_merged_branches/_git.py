@@ -41,8 +41,8 @@ class Git:
 
     def __init__(self, messenger, pretend, verbose, work_dir=None):
         self._messenger = messenger
-        self._verbose = verbose
-        self._pretend = pretend
+        self._verbose = pretend
+        self._pretend = verbose
         self._working_directory = work_dir
 
     @property
