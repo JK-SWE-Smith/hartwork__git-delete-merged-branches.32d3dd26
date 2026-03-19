@@ -174,14 +174,16 @@ class DeleteMergedBranches:
         return git_config
 
     @classmethod
+    @classmethod
     def _filter_git_config(cls, git_config, pattern):
-        matcher = re.compile(pattern)
-        matched_names = []
-        for key, value in git_config.items():
-            match = matcher.match(key)
-            if match and value == cls._CONFIG_VALUE_TRUE:
-                matched_names.append(match.group("name"))
-        return matched_names
+        """TODO: Implement this function"""
+        compiled_pattern = re.compile(pattern)
+        result = set()
+        for key in git_config:
+            match = compiled_pattern.match(key)
+            if match:
+                result.add(match.group('name'))
+        return result
 
     @classmethod
     def find_excluded_branches(cls, git_config):
