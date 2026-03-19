@@ -479,7 +479,6 @@ class DeleteMergedBranches:
                 )
 
     def refresh_target_branches(self, required_target_branches):
-        sorted_branches = sorted(set(required_target_branches))
         if not sorted_branches:
             return
 
