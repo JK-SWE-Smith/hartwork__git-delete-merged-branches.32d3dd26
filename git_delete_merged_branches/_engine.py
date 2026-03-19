@@ -221,7 +221,7 @@ class DeleteMergedBranches:
 
         return branches_merged_to_all_required_targets
 
-    def _has_been_squash_merged_into(self, target_branch, topic_branch) -> bool:
+    def _has_been_squash_merged_into(self, target_branch, topic_branch) ->bool:
         """
         Tries to detect a squashed merge, i.e. where a single commit
         on the target branch pulls in the sum of all commits
@@ -231,19 +231,43 @@ class DeleteMergedBranches:
         and then asks ``git cherry`` if that squashed commit has an equivalent
         on the target branch.
         """
+        temp_branch = f"__dmb_squash_merge_check_{topic_branch}"
+    
         try:
-            merge_base_commit_sha1 = self._git.merge_base(target_branch, topic_branch)
-        except MergeBaseFailed:
-            return False
-        squash_merge_commit_sha1 = self._git.commit_tree(
-            message=f"Squash-merge {topic_branch!r}",
-            parent_committish=merge_base_commit_sha1,
-            tree=topic_branch + "^{tree}",
-        )
-
-        cherry_lines = self._git.cherry(target_branch, squash_merge_commit_sha1)
-        defacto_merged_into_target = all(line.startswith("-") for line in cherry_lines)
-        return defacto_merged_into_target
+            # Find the merge base commit between target and topic branch
+            merge_base = self._git.merge_base(target_branch, topic_branch)
+        
+            # Create a temporary branch at the merge base
+            self._git.create_branch(temp_branch, merge_base)
+        
+            # Checkout the temporary branch
+            self._git.checkout(temp_branch)
+        
+            # Squash merge the topic branch (--no-commit to avoid auto-commit, --squash)
+            # This applies the changes but doesn't create a merge commit
+            self._git.squash_merge(topic_branch)
+        
+            # Get the commit hash of the squashed state
+            squashed_commit = self._git.rev_parse("HEAD")
+        
+            # Use git cherry to check if this commit exists on the target branch
+            # If it does, all lines will start with "-" (meaning the commit is already applied)
+            cherry_lines = self._git.cherry(target_branch, temp_branch)
+        
+            # If all lines start with "-", the squashed commit is equivalent to one on target
+            return all(line.startswith("-") for line in cherry_lines)
+        finally:
+            # Clean up: checkout back to some safe branch and delete temp branch
+            try:
+                self._git.checkout(target_branch)
+            except CheckoutFailed:
+                # If checkout to target fails, try to checkout to any local branch
+                local_branches = self._git.find_local_branches()
+                if local_branches:
+                    self._git.checkout(next(iter(local_branches)))
+        
+            # Delete the temporary branch
+            self._git.delete_branch(temp_branch)
 
     def _find_branches_merged_using_git_cherry(
         self, required_target_branches, candidate_branches
