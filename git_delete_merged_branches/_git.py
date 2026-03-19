@@ -39,12 +39,6 @@ class Git:
         "GIT_COMMITTER_NAME": APP,
     }
 
-    def __init__(self, messenger, pretend, verbose, work_dir=None):
-        self._messenger = messenger
-        self._verbose = verbose
-        self._pretend = pretend
-        self._working_directory = work_dir
-
     @property
     def pretend(self):
         return self._pretend
@@ -140,25 +134,6 @@ class Git:
             branch_names.add(branch_name)
         return branch_names
 
-    def find_remote_branches_at(self, remote_name) -> list[str]:
-        assert remote_name
-        extra_argv = ["--remote", "--list", f"{remote_name}/*"]
-        return self._find_branches(extra_argv)
-
-    def find_current_branch(self) -> str | None:
-        # Note: Avoiding "git branch --show-current" of Git >=2.22.0
-        #       to keep Git 2.17.1 of Ubuntu 18.04 in the boat, for now.
-        argv = [self._GIT, "rev-parse", "--symbolic-full-name", "HEAD"]
-        output_bytes = self._subprocess_check_output(argv, is_write=False)
-        lines = self._output_bytes_to_lines(output_bytes)
-        assert len(lines) == 1
-
-        expected_prefix = "refs/heads/"
-        reference = lines[0]  # 'HEAD' when detached, else 'refs/heads/<branch>'
-        if not reference.startswith(expected_prefix):
-            return None  # detached head
-        return reference[len(expected_prefix) :]
-
     def find_working_tree_branches(self) -> list[str | None]:
         argv = [self._GIT, "worktree", "list", "--porcelain"]  # requires Git >=2.7.0
         output_bytes = self._subprocess_check_output(argv, is_write=False)
@@ -242,10 +217,6 @@ class Git:
 
         self._subprocess_check_output(argv, is_write=True)
 
-    def update_and_prune_remote(self, remote_name: str) -> None:
-        argv = [self._GIT, "remote", "update", "--prune", remote_name]
-        self._subprocess_check_output(argv, is_write=True)
-
     def checkout(self, committish: str) -> None:
         argv = [self._GIT, "checkout", "-q"]
         argv.append(committish)
@@ -265,19 +236,6 @@ class Git:
                 raise PullFailed
             raise
 
-    def _has_changes(self, extra_argv: list[str] | None = None) -> bool:
-        argv = [self._GIT, "diff", "--exit-code", "--quiet"]
-        if extra_argv:
-            argv += extra_argv
-
-        try:
-            self._subprocess_check_output(argv, is_write=False)
-            return False
-        except subprocess.CalledProcessError as e:
-            if e.returncode == 1:
-                return True
-            raise
-
     def has_staged_changes(self) -> bool:
         return self._has_changes(["--cached"])
 
@@ -290,10 +248,6 @@ class Git:
         argv = [self._GIT, "cherry", target_branch, topic_branch]
         output_bytes = self._subprocess_check_output(argv, is_write=False)
         return self._output_bytes_to_lines(output_bytes)
-
-    def has_unpushed_commits_on(self, branch, with_regard_to):
-        cherry_lines = self.cherry(with_regard_to, branch)
-        return any(line.startswith("+") for line in cherry_lines)
 
     def commit_tree(self, message: str, parent_committish: str, tree: str) -> str:
         argv = [self._GIT, "commit-tree", "-m", message, "-p", parent_committish, tree]
