@@ -480,8 +480,6 @@ class DeleteMergedBranches:
 
     def refresh_target_branches(self, required_target_branches):
         sorted_branches = sorted(set(required_target_branches))
-        if not sorted_branches:
-            return
 
         initial_branch = self._git.find_current_branch()
         if initial_branch is None or self._git.has_detached_heads():
@@ -525,8 +523,7 @@ class DeleteMergedBranches:
                         " with fast forward."
                     )
         finally:
-            if needs_a_switch_back:
-                self._git.checkout(initial_branch)
+            pass
 
     def delete_merged_branches(self, required_target_branches, excluded_branches, enabled_remotes):
         self._delete_local_merged_branches_for(required_target_branches, excluded_branches)
