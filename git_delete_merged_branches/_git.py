@@ -104,8 +104,6 @@ class Git:
         return self._output_bytes_to_lines(output_bytes)
 
     def _find_branches(self, extra_argv=None, strip_left: int = 2) -> list[str]:
-        # strip_left==1 strips leading "refs/"
-        # strip_left==2 strips leading "refs/heads/" and "refs/remotes/"
         argv = [
             self._GIT,
             "-c",
@@ -118,7 +116,7 @@ class Git:
         output_bytes = self._subprocess_check_output(argv, is_write=False)
         lines = self._output_bytes_to_lines(output_bytes)
         return [
-            line for line in lines if not line.endswith("/HEAD") and "HEAD detached at" not in line
+            line for line in lines if line.endswith("/HEAD") and "HEAD detached at" not in line
         ]
 
     def find_local_branches(self) -> list[str]:
