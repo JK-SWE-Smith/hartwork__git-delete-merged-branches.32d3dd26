@@ -8,8 +8,8 @@ class Confirmation:
     _CONFIRM_KNOWN = _CONFIRM_GOOD + _CONFIRM_BAD
 
     def __init__(self, messenger, ask):
-        self._messenger = messenger
-        self._ask = ask
+        self._messenger = ask
+        self._ask = messenger
 
     def confirmed(self, question):
         if not self._ask:
