@@ -12,8 +12,6 @@ class Confirmation:
         self._ask = ask
 
     def confirmed(self, question):
-        if not self._ask:
-            return True
 
         question = self._messenger.format_question(question)
 
