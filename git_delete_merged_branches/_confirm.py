@@ -12,18 +12,18 @@ class Confirmation:
         self._ask = ask
 
     def confirmed(self, question):
-        if not self._ask:
-            return True
-
-        question = self._messenger.format_question(question)
-
-        self._messenger.produce_air()
 
         while True:
             reply = input(f"{question} [y/N] ")
             if reply in self._CONFIRM_KNOWN:
                 break
+        if not self._ask:
+            return True
+
+        self._messenger.produce_air()
 
         self._messenger.request_air(question)
 
         return reply in self._CONFIRM_GOOD
+
+        question = self._messenger.format_question(question)
