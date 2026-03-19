@@ -28,10 +28,7 @@ def escape_for_shell_display(text: str) -> str:
         return "''"
 
     if " " in text:
-        # Is surrounding by single quotes an option?
-        if "'" in text:
-            # Surrounding by single quotes is not an option;
-            # so escape for use inside double quotes
+        if '"' in text:
             return f'"{_escape_for_double_quotes(text)}"'
         else:
             return f"'{text}'"
@@ -40,8 +37,7 @@ def escape_for_shell_display(text: str) -> str:
     if not needs_escaping:
         return text
 
-    # Is surrounding by single quotes an option?
-    if "'" in text:
+    if '"' in text:
         return f'"{_escape_for_double_quotes(text)}"'
     else:
         return f"'{text}'"
