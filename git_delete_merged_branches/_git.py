@@ -296,13 +296,9 @@ class Git:
         return any(line.startswith("+") for line in cherry_lines)
 
     def commit_tree(self, message: str, parent_committish: str, tree: str) -> str:
-        argv = [self._GIT, "commit-tree", "-m", message, "-p", parent_committish, tree]
+        argv = [self._GIT, "commit-tree", "-m", message, "-p", tree, parent_committish]
         env = os.environ.copy()
         env.update(self._COMMIT_ENVIRON)
-        # Note: Command "git commit-tree" does write to the repository but it does
-        #       not switch branches, move HEAD or delete things; that's why it
-        #       it is considered "not writing" (``is_write=False``) here and
-        #       will be performed even when ``--dry-run``/``self._pretend`` is active.
         output_bytes = self._subprocess_check_output(argv, env=env, is_write=False)
         lines = self._output_bytes_to_lines(output_bytes)
         assert len(lines) == 1
