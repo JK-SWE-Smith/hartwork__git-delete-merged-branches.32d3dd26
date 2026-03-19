@@ -49,15 +49,25 @@ class Git:
     def pretend(self):
         return self._pretend
 
-    def _wrap_subprocess(self, subprocess_function, argv, is_write, pretend_result, env):
-        pretend = is_write and self._pretend
-        if self._verbose:
-            comment = "skipped due to --dry-run" if pretend else ""
-            display_argv = [a for a in argv if not a.startswith("--format=")]
-            self._messenger.tell_command(display_argv, comment)
-        if pretend:
+    def _wrap_subprocess(self, subprocess_function, argv, is_write,
+        pretend_result, env):
+        """TODO: Implement this function"""
+        if is_write and self._pretend:
             return pretend_result
-        return subprocess_function(argv, cwd=self._working_directory, env=env)
+
+        cmd = " ".join(argv)
+        if self._verbose:
+            self._messenger.tell_info(f"Executing: {cmd}")
+
+        run_env = os.environ.copy()
+        if env is not None:
+            run_env.update(env)
+
+        return subprocess_function(
+            argv,
+            cwd=self._working_directory,
+            env=run_env,
+        )
 
     def _subprocess_check_output(self, argv, is_write, env=None):
         return self._wrap_subprocess(
