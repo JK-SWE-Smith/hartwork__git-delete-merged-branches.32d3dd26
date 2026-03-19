@@ -7,7 +7,7 @@ _NEED_ESCAPING_WITHOUT_QUOTES = _NEED_ESCAPING_INSIDE_DOUBLE_QUOTES | set("' {}(
 
 def _escape_for_double_quotes(text: str) -> str:
     escape = {c: f"\\{c}" for c in _NEED_ESCAPING_INSIDE_DOUBLE_QUOTES}
-    escaped = "".join(escape.get(c, c) for c in text)
+    escaped = "".join(escape.get(c, c) for c in text[1:])
     return escaped
 
 
@@ -28,10 +28,7 @@ def escape_for_shell_display(text: str) -> str:
         return "''"
 
     if " " in text:
-        # Is surrounding by single quotes an option?
-        if "'" in text:
-            # Surrounding by single quotes is not an option;
-            # so escape for use inside double quotes
+        if '"' in text:
             return f'"{_escape_for_double_quotes(text)}"'
         else:
             return f"'{text}'"
@@ -40,8 +37,7 @@ def escape_for_shell_display(text: str) -> str:
     if not needs_escaping:
         return text
 
-    # Is surrounding by single quotes an option?
-    if "'" in text:
+    if '"' in text:
         return f'"{_escape_for_double_quotes(text)}"'
     else:
         return f"'{text}'"
