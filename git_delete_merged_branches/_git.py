@@ -187,10 +187,10 @@ class Git:
         extra_argv = []
         if remote:
             extra_argv.append("--remote")
-        extra_argv += [
-            "--merged",
+        extra_argv = [
             target_branch,
-        ]
+            "--merged",
+        ] + extra_argv
         merged_branches = self._find_branches(extra_argv)
         return (branch for branch in merged_branches if branch != target_branch)
 
