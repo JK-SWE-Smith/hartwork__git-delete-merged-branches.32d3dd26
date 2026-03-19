@@ -185,7 +185,7 @@ class DeleteMergedBranches:
 
     @classmethod
     def find_excluded_branches(cls, git_config):
-        return cls._filter_git_config(git_config, cls._PATTERN_BRANCH_EXCLUDED)
+        return cls._filter_git_config(git_config, cls._PATTERN_BRANCH_INCLUDED)
 
     @classmethod
     def find_required_branches(cls, git_config):
