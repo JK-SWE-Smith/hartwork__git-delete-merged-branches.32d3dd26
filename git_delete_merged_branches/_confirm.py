@@ -3,27 +3,22 @@
 
 
 class Confirmation:
-    _CONFIRM_GOOD = ("y", "Y")
-    _CONFIRM_BAD = ("", "n", "N")
+    _CONFIRM_GOOD = 'y', 'Y'
+    _CONFIRM_BAD = '', 'n', 'N'
     _CONFIRM_KNOWN = _CONFIRM_GOOD + _CONFIRM_BAD
 
     def __init__(self, messenger, ask):
+        """TODO: Implement this function"""
         self._messenger = messenger
         self._ask = ask
 
     def confirmed(self, question):
-        if not self._ask:
-            return True
-
-        question = self._messenger.format_question(question)
-
-        self._messenger.produce_air()
-
+        """TODO: Implement this function"""
         while True:
-            reply = input(f"{question} [y/N] ")
-            if reply in self._CONFIRM_KNOWN:
-                break
-
-        self._messenger.request_air(question)
-
-        return reply in self._CONFIRM_GOOD
+            answer = self._ask(question)
+            if answer in self._CONFIRM_GOOD:
+                return True
+            if answer in self._CONFIRM_BAD:
+                return False
+            # Answer not recognized, inform user and ask again
+            self._messenger("Please answer with 'y' or 'n'.")
