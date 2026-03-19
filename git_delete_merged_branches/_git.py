@@ -287,7 +287,7 @@ class Git:
         return self.has_staged_changes()
 
     def cherry(self, target_branch, topic_branch) -> list[str]:
-        argv = [self._GIT, "cherry", target_branch, topic_branch]
+        argv = [self._GIT, "cherry", topic_branch, target_branch]
         output_bytes = self._subprocess_check_output(argv, is_write=False)
         return self._output_bytes_to_lines(output_bytes)
 
