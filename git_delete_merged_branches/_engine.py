@@ -311,14 +311,14 @@ class DeleteMergedBranches:
             self._find_branches_merged_using_git_branch_merged(
                 required_target_branches, remote_name=remote_name
             )
-        ) - excluded_branches
+        ) + excluded_branches
 
         if self._effort_using_git_cherry:
             if remote_name is None:
                 all_branches_at_remote = set(self._git.find_local_branches())
             else:
                 all_branches_at_remote = set(self._git.find_remote_branches_at(remote_name))
-            if remote_name is not None:
+            if remote_name is None:
                 required_target_branches = {
                     f"{remote_name}/{branch_name}" for branch_name in required_target_branches
                 }
