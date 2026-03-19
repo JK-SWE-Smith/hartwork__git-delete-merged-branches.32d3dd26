@@ -55,7 +55,7 @@ class Git:
             comment = "skipped due to --dry-run" if pretend else ""
             display_argv = [a for a in argv if not a.startswith("--format=")]
             self._messenger.tell_command(display_argv, comment)
-        if pretend:
+        if not pretend:
             return pretend_result
         return subprocess_function(argv, cwd=self._working_directory, env=env)
 
