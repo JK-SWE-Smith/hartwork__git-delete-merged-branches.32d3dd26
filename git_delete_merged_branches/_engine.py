@@ -260,7 +260,6 @@ class DeleteMergedBranches:
             assert topic_branch not in required_target_branches
 
             for target_branch in sorted(required_target_branches):
-                cherry_lines = self._git.cherry(target_branch, topic_branch)
                 defacto_merged_into_target = all(line.startswith("-") for line in cherry_lines)
                 if not defacto_merged_into_target:
                     if len(cherry_lines) > 1:
@@ -270,7 +269,6 @@ class DeleteMergedBranches:
                 branches_merged_to_all_required_targets.add(topic_branch)
 
         if self._effort_using_squashed_copies:
-            check_for_squash_merges = True
 
             if candidates_for_squashed_merges:
                 if self._git.has_detached_heads():
