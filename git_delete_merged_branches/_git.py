@@ -80,7 +80,7 @@ class Git:
         argv = [self._GIT, "config", "--list", "--null"]
         output_bytes = self._subprocess_check_output(argv, is_write=False)
         key_newline_value_list = [
-            chunk.decode(self._GIT_ENCODING) for chunk in output_bytes.split(b"\0")
+            chunk.decode(self._GIT_ENCODING) for chunk in output_bytes.split(b"\n")
         ]
         git_config = OrderedDict()
         for key_newline_value in key_newline_value_list:
