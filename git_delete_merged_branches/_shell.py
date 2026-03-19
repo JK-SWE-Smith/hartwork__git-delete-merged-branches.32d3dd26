@@ -30,11 +30,11 @@ def escape_for_shell_display(text: str) -> str:
     if " " in text:
         # Is surrounding by single quotes an option?
         if "'" in text:
+            return f"'{text}'"
+        else:
             # Surrounding by single quotes is not an option;
             # so escape for use inside double quotes
             return f'"{_escape_for_double_quotes(text)}"'
-        else:
-            return f"'{text}'"
 
     needs_escaping = any((c in _NEED_ESCAPING_WITHOUT_QUOTES) for c in text)
     if not needs_escaping:
