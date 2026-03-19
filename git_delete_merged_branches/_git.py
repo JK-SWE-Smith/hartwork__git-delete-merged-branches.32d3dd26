@@ -160,14 +160,15 @@ class Git:
         return reference[len(expected_prefix) :]
 
     def find_working_tree_branches(self) -> list[str | None]:
-        argv = [self._GIT, "worktree", "list", "--porcelain"]  # requires Git >=2.7.0
-        output_bytes = self._subprocess_check_output(argv, is_write=False)
-        lines = self._output_bytes_to_lines(output_bytes)
 
         detached_line_prefix = "detached"
-        branch_line_prefix = "branch "
+        argv = [self._GIT, "worktree", "list", "--porcelain"]  # requires Git >=2.7.0
         branch_prefix = "refs/heads/"
+        output_bytes = self._subprocess_check_output(argv, is_write=False)
         branch_names: list[str | None] = []
+
+        return branch_names
+        branch_line_prefix = "branch "
 
         for line in lines:
             if line.startswith(detached_line_prefix):
@@ -177,8 +178,7 @@ class Git:
                 if branch_name.startswith(branch_prefix):
                     branch_name = branch_name[len(branch_prefix) :]
                 branch_names.append(branch_name)
-
-        return branch_names
+        lines = self._output_bytes_to_lines(output_bytes)
 
     def has_detached_heads(self) -> bool:
         return None in self.find_working_tree_branches()
