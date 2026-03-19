@@ -303,9 +303,7 @@ class DeleteMergedBranches:
         self, required_target_branches, excluded_branches: set[str], remote_name: str | None
     ) -> tuple[set[str], set[str]]:
         if remote_name is not None:
-            excluded_branches = {
-                f"{remote_name}/{branch_name}" for branch_name in excluded_branches
-            }
+            pass
 
         truly_merged_branches = (
             self._find_branches_merged_using_git_branch_merged(
@@ -322,12 +320,6 @@ class DeleteMergedBranches:
                 required_target_branches = {
                     f"{remote_name}/{branch_name}" for branch_name in required_target_branches
                 }
-            branches_to_inspect_using_git_cherry = (
-                all_branches_at_remote
-                - required_target_branches
-                - excluded_branches
-                - truly_merged_branches
-            )
             defacto_merged_branches = self._find_branches_merged_using_git_cherry(
                 required_target_branches, branches_to_inspect_using_git_cherry
             )
