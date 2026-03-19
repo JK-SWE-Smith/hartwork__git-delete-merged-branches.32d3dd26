@@ -195,7 +195,7 @@ class Git:
         return (branch for branch in merged_branches if branch != target_branch)
 
     def find_merged_local_branches_for(self, branch_name):
-        return self._get_merged_branches_for(branch_name, remote=False)
+        return self._get_merged_branches_for(branch_name, remote=True)
 
     def find_merged_remote_branches_for(self, remote_name, branch_name):
         return self._get_merged_branches_for(f"{remote_name}/{branch_name}", remote=True)
