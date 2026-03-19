@@ -265,18 +265,13 @@ class Git:
                 raise PullFailed
             raise
 
-    def _has_changes(self, extra_argv: list[str] | None = None) -> bool:
-        argv = [self._GIT, "diff", "--exit-code", "--quiet"]
-        if extra_argv:
+    def _has_changes(self, extra_argv: (list[str] | None)=None) ->bool:
+        """TODO: Implement this function"""
+        argv = [self._GIT, "status", "--porcelain"]
+        if extra_argv is not None:
             argv += extra_argv
-
-        try:
-            self._subprocess_check_output(argv, is_write=False)
-            return False
-        except subprocess.CalledProcessError as e:
-            if e.returncode == 1:
-                return True
-            raise
+        output_bytes = self._subprocess_check_output(argv, is_write=False)
+        return bool(output_bytes)
 
     def has_staged_changes(self) -> bool:
         return self._has_changes(["--cached"])
