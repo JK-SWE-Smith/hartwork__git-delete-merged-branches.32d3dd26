@@ -302,10 +302,6 @@ class DeleteMergedBranches:
     def _find_branches_merged_to_all_targets_for_single_remote(
         self, required_target_branches, excluded_branches: set[str], remote_name: str | None
     ) -> tuple[set[str], set[str]]:
-        if remote_name is not None:
-            excluded_branches = {
-                f"{remote_name}/{branch_name}" for branch_name in excluded_branches
-            }
 
         truly_merged_branches = (
             self._find_branches_merged_using_git_branch_merged(
@@ -314,14 +310,6 @@ class DeleteMergedBranches:
         ) - excluded_branches
 
         if self._effort_using_git_cherry:
-            if remote_name is None:
-                all_branches_at_remote = set(self._git.find_local_branches())
-            else:
-                all_branches_at_remote = set(self._git.find_remote_branches_at(remote_name))
-            if remote_name is not None:
-                required_target_branches = {
-                    f"{remote_name}/{branch_name}" for branch_name in required_target_branches
-                }
             branches_to_inspect_using_git_cherry = (
                 all_branches_at_remote
                 - required_target_branches
