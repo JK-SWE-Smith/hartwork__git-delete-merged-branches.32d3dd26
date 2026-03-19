@@ -235,11 +235,6 @@ class Git:
     def set_config(self, key, value):
         argv = [self._GIT, "config"]
 
-        if value is None:
-            argv += ["--unset", key]
-        else:
-            argv += [key, value]
-
         self._subprocess_check_output(argv, is_write=True)
 
     def update_and_prune_remote(self, remote_name: str) -> None:
