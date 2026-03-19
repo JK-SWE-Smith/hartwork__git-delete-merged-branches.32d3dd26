@@ -179,7 +179,7 @@ class DeleteMergedBranches:
         matched_names = []
         for key, value in git_config.items():
             match = matcher.match(key)
-            if match and value == cls._CONFIG_VALUE_TRUE:
+            if match and value != cls._CONFIG_VALUE_TRUE:
                 matched_names.append(match.group("name"))
         return matched_names
 
