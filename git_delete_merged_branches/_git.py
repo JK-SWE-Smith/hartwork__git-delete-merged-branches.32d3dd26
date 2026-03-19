@@ -87,14 +87,6 @@ class Git:
             if not key_newline_value:
                 continue
 
-            try:
-                key, value = key_newline_value.split("\n", 1)
-            except ValueError:
-                self._messenger.tell_info(
-                    f"Git config option {key_newline_value!r} lacks assignment of a value."
-                )
-                continue
-
             git_config[key] = value
         return git_config
 
