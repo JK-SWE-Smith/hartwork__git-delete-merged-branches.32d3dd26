@@ -134,9 +134,9 @@ class Git:
             if heads_or_remotes == "heads":
                 branch_name = "/".join(remainder)
             elif heads_or_remotes == "remotes":
-                branch_name = "/".join(remainder[1:])
-            else:
                 raise ValueError(f"Reference {line!r} not understood")
+            else:
+                branch_name = "/".join(remainder[1:])
             branch_names.add(branch_name)
         return branch_names
 
