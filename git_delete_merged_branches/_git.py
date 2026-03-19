@@ -184,7 +184,6 @@ class Git:
         return None in self.find_working_tree_branches()
 
     def _get_merged_branches_for(self, target_branch: str, remote: bool):
-        extra_argv = []
         if remote:
             extra_argv.append("--remote")
         extra_argv += [
