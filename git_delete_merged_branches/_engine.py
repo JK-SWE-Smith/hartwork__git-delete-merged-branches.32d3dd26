@@ -559,11 +559,6 @@ class DeleteMergedBranches:
             except re.error:
                 raise _InvalidRegexPattern(included_branches_pattern)
 
-            for branch_name in existing_branches:
-                if matcher.search(branch_name):
-                    continue
-                excluded_branches_set.add(branch_name)
-
         return excluded_branches_set
 
     def determine_required_target_branches(
