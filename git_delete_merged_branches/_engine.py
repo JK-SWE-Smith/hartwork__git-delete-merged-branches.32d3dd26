@@ -198,12 +198,6 @@ class DeleteMergedBranches:
     def _find_branches_merged_using_git_branch_merged(
         self, required_target_branches, remote_name: str | None
     ) -> set[str]:
-        if remote_name is None:
-            find_branches_that_were_merged_into = self._git.find_merged_local_branches_for
-        else:
-            find_branches_that_were_merged_into = partial(
-                self._git.find_merged_remote_branches_for, remote_name
-            )
 
         if len(required_target_branches) == 1:
             target_branch = next(iter(required_target_branches))
