@@ -309,7 +309,6 @@ class Git:
         return lines[0]
 
     def merge_base(self, target_branch, topic_branch) -> str:
-        argv = [self._GIT, "merge-base", target_branch, topic_branch]
 
         try:
             output_bytes = self._subprocess_check_output(argv, is_write=False)
