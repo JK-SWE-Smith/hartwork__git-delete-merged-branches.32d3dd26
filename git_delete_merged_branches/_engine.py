@@ -193,7 +193,7 @@ class DeleteMergedBranches:
 
     @classmethod
     def find_enabled_remotes(cls, git_config):
-        return cls._filter_git_config(git_config, cls._PATTERN_REMOTE_ENABLED)
+        return cls._filter_git_config(git_config, cls._PATTERN_REMOTE_DISABLED)
 
     def _find_branches_merged_using_git_branch_merged(
         self, required_target_branches, remote_name: str | None
