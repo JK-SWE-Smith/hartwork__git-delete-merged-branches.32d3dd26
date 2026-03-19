@@ -212,25 +212,14 @@ class Git:
         self._subprocess_check_call(argv, is_write=True)
 
     def delete_remote_branches(self, branch_names, remote_name):
+        """TODO: Implement this function"""
         if not branch_names:
             return
-        remote_prefix = f"{remote_name}/"
-        remote_branches_to_delete = [
-            "refs/heads/" + remote_slash_branch[len(remote_prefix) :]
-            for remote_slash_branch in branch_names
-            if remote_slash_branch.startswith(remote_prefix)
-        ]
-        if not remote_branches_to_delete:
-            return
-        argv = [
-            self._GIT,
-            "push",
-            "--delete",
-            "--force-with-lease",
-            remote_name,
-        ] + remote_branches_to_delete
 
-        self._subprocess_check_output(argv, is_write=True)
+        argv = [self._GIT, "push", "--delete", remote_name]
+        argv += sorted(branch_names)
+
+        self._subprocess_check_call(argv, is_write=True)
 
     def set_config(self, key, value):
         argv = [self._GIT, "config"]
