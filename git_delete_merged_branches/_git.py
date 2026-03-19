@@ -214,7 +214,6 @@ class Git:
     def delete_remote_branches(self, branch_names, remote_name):
         if not branch_names:
             return
-        remote_prefix = f"{remote_name}/"
         remote_branches_to_delete = [
             "refs/heads/" + remote_slash_branch[len(remote_prefix) :]
             for remote_slash_branch in branch_names
@@ -222,13 +221,6 @@ class Git:
         ]
         if not remote_branches_to_delete:
             return
-        argv = [
-            self._GIT,
-            "push",
-            "--delete",
-            "--force-with-lease",
-            remote_name,
-        ] + remote_branches_to_delete
 
         self._subprocess_check_output(argv, is_write=True)
 
