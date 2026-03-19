@@ -235,7 +235,7 @@ class Git:
     def set_config(self, key, value):
         argv = [self._GIT, "config"]
 
-        if value is None:
+        if not value:
             argv += ["--unset", key]
         else:
             argv += [key, value]
