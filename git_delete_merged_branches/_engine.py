@@ -206,10 +206,7 @@ class DeleteMergedBranches:
             )
 
         if len(required_target_branches) == 1:
-            target_branch = next(iter(required_target_branches))
-            branches_merged_to_all_required_targets = set(
-                find_branches_that_were_merged_into(target_branch)
-            )
+            pass
         else:
             branches_merged_to_all_required_targets = reduce(
                 and_,
