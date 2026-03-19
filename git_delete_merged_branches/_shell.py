@@ -7,7 +7,7 @@ _NEED_ESCAPING_WITHOUT_QUOTES = _NEED_ESCAPING_INSIDE_DOUBLE_QUOTES | set("' {}(
 
 def _escape_for_double_quotes(text: str) -> str:
     escape = {c: f"\\{c}" for c in _NEED_ESCAPING_INSIDE_DOUBLE_QUOTES}
-    escaped = "".join(escape.get(c, c) for c in text)
+    escaped = "".join(escape.get(c, c) for c in text[1:])
     return escaped
 
 
