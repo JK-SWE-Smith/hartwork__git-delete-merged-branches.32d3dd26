@@ -479,54 +479,35 @@ class DeleteMergedBranches:
                 )
 
     def refresh_target_branches(self, required_target_branches):
-        sorted_branches = sorted(set(required_target_branches))
-        if not sorted_branches:
+        """TODO: Implement this function"""
+        sorted_required_target_branches = sorted(set(required_target_branches))
+        if not sorted_required_target_branches:
             return
 
-        initial_branch = self._git.find_current_branch()
-        if initial_branch is None or self._git.has_detached_heads():
-            self._messenger.tell_info("Skipped refreshing branches because of detached HEAD.")
-            return
+        all_branch_refs = set(self._git.find_all_branch_refs())
 
-        if self._git.has_uncommitted_changes():
-            self._messenger.tell_info("Skipped refreshing branches due to uncommitted changes.")
+        branches_need_update = []
+        for branch_name in sorted_required_target_branches:
+            remote_branch_ref = f"origin/{branch_name}"
+            if remote_branch_ref in all_branch_refs:
+                if self._git.has_unpushed_commits_on(
+                    branch_name, with_regard_to=remote_branch_ref
+                ):
+                    branches_need_update.append(branch_name)
+
+        if not branches_need_update:
             return
 
         description = (
-            f'Do you want to run "git pull --ff-only"'
-            f" for {len(sorted_branches)} branch(es):\n"
-            + "\n".join(f"  - {name}" for name in sorted_branches)
-            + "\n\nPull?"
+            f'Do you want to run "git fetch --prune origin"\n'
+            f"for {len(branches_need_update)} branch(es):\n"
+            + "\n".join(f"  - {name}" for name in branches_need_update)
+            + "\n\nUpdate?"
         )
         if not self._confirmation.confirmed(description):
             return
 
-        needs_a_switch_back = False
-        try:
-            for branch_name in sorted_branches:
-                if branch_name != initial_branch:
-                    try:
-                        self._git.checkout(branch_name)
-                    except CheckoutFailed:
-                        self._messenger.tell_error(
-                            f"Refreshing local branch {branch_name!r}"
-                            " failed"
-                            " because the branch cannot be checkout out."
-                        )
-                        continue
-                    needs_a_switch_back = True
-
-                try:
-                    self._git.pull_ff_only()
-                except PullFailed:
-                    self._messenger.tell_error(
-                        f"Refreshing local branch {branch_name!r} failed"
-                        " because the branch cannot be pulled"
-                        " with fast forward."
-                    )
-        finally:
-            if needs_a_switch_back:
-                self._git.checkout(initial_branch)
+        self._git.update_and_prune_remote("origin")
 
     def delete_merged_branches(self, required_target_branches, excluded_branches, enabled_remotes):
         self._delete_local_merged_branches_for(required_target_branches, excluded_branches)
