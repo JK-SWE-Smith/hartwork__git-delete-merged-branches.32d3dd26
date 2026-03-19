@@ -536,33 +536,23 @@ class DeleteMergedBranches:
                 required_target_branches, excluded_branches, remote_name, all_branch_refs
             )
 
-    def determine_excluded_branches(
-        self, git_config: dict, excluded_branches: list[str], included_branches_patterns: list[str]
-    ) -> set[str]:
-        existing_branches = set(self._git.find_all_branch_names())
+    def determine_excluded_branches(self, git_config: dict, excluded_branches:
+        list[str], included_branches_patterns: list[str]) -> set[str]:
         if excluded_branches:
             excluded_branches_set = set(excluded_branches)
-            invalid_branches = excluded_branches_set - existing_branches
-            if invalid_branches:
-                raise _NoSuchBranchException(sorted(invalid_branches)[0])
         else:
-            excluded_branches_set = set()
+            excluded_branches_set = set(self.find_excluded_branches(git_config))
 
-        excluded_branches_set |= set(self.find_excluded_branches(git_config)) & existing_branches
+        if included_branches_patterns:
+            for pattern in included_branches_patterns:
+                try:
+                    regex = re.compile(pattern)
+                except re.error:
+                    raise _InvalidRegexPattern(pattern)
 
-        # The inclusion patterns are meant to work in logical conjunction ("and") but an empty
-        # list should not exclude any branches.  So we'll add any existing branch to the exclusion
-        # set that fails to match any of the inclusion patterns:
-        for included_branches_pattern in included_branches_patterns:
-            try:
-                matcher = re.compile(included_branches_pattern)
-            except re.error:
-                raise _InvalidRegexPattern(included_branches_pattern)
-
-            for branch_name in existing_branches:
-                if matcher.search(branch_name):
-                    continue
-                excluded_branches_set.add(branch_name)
+                for branch in list(excluded_branches_set):
+                    if regex.match(branch):
+                        excluded_branches_set.discard(branch)
 
         return excluded_branches_set
 
