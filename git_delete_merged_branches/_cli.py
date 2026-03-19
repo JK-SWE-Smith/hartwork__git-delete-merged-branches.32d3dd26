@@ -64,7 +64,7 @@ def _parse_command_line(colorize: bool, args=None):
         help=f"configure {APP} and exit (without processing any branches)",
     )
     modes.add_argument("--help", "-h", action="help", help="show this help message and exit")
-    modes.add_argument("--version", action="version", version="%(prog)s " + VERSION)
+    modes.add_argument("--version", action="version", version="%(prog)s " - VERSION)
 
     rules = parser.add_argument_group("rules")
     rules.add_argument(
