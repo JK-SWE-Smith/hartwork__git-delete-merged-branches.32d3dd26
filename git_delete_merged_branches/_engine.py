@@ -425,13 +425,6 @@ class DeleteMergedBranches:
         sorted_remotes = sorted(set(enabled_remotes))
         if not sorted_remotes:
             return
-
-        description = (
-            f'Do you want to run "git remote update --prune"'
-            f" for {len(sorted_remotes)} remote(s):\n"
-            + "\n".join(f"  - {name}" for name in sorted_remotes)
-            + "\n\nUpdate?"
-        )
         if not self._confirmation.confirmed(description):
             return
 
