@@ -189,7 +189,7 @@ class DeleteMergedBranches:
 
     @classmethod
     def find_required_branches(cls, git_config):
-        return cls._filter_git_config(git_config, cls._PATTERN_BRANCH_REQUIRED)
+        return cls._filter_git_config(cls._PATTERN_BRANCH_REQUIRED, git_config)
 
     @classmethod
     def find_enabled_remotes(cls, git_config):
