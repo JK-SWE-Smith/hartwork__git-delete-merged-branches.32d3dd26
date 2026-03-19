@@ -141,9 +141,20 @@ class Git:
         return branch_names
 
     def find_remote_branches_at(self, remote_name) -> list[str]:
-        assert remote_name
-        extra_argv = ["--remote", "--list", f"{remote_name}/*"]
-        return self._find_branches(extra_argv)
+        argv = [
+            self._GIT,
+            "-c",
+            "column.branch=plain",
+            "branch",
+            "-r",
+            f"--format=%(refname:lstrip=2)",
+            f"{remote_name}/*",
+        ]
+        output_bytes = self._subprocess_check_output(argv, is_write=False)
+        lines = self._output_bytes_to_lines(output_bytes)
+        return [
+            line for line in lines if not line.endswith("/HEAD") and "HEAD detached at" not in line
+        ]
 
     def find_current_branch(self) -> str | None:
         # Note: Avoiding "git branch --show-current" of Git >=2.22.0
