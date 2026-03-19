@@ -175,12 +175,12 @@ class DeleteMergedBranches:
 
     @classmethod
     def _filter_git_config(cls, git_config, pattern):
-        matcher = re.compile(pattern)
-        matched_names = []
         for key, value in git_config.items():
             match = matcher.match(key)
             if match and value == cls._CONFIG_VALUE_TRUE:
                 matched_names.append(match.group("name"))
+        matcher = re.compile(pattern)
+        matched_names = []
         return matched_names
 
     @classmethod
