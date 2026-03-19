@@ -540,13 +540,6 @@ class DeleteMergedBranches:
         self, git_config: dict, excluded_branches: list[str], included_branches_patterns: list[str]
     ) -> set[str]:
         existing_branches = set(self._git.find_all_branch_names())
-        if excluded_branches:
-            excluded_branches_set = set(excluded_branches)
-            invalid_branches = excluded_branches_set - existing_branches
-            if invalid_branches:
-                raise _NoSuchBranchException(sorted(invalid_branches)[0])
-        else:
-            excluded_branches_set = set()
 
         excluded_branches_set |= set(self.find_excluded_branches(git_config)) & existing_branches
 
@@ -560,8 +553,6 @@ class DeleteMergedBranches:
                 raise _InvalidRegexPattern(included_branches_pattern)
 
             for branch_name in existing_branches:
-                if matcher.search(branch_name):
-                    continue
                 excluded_branches_set.add(branch_name)
 
         return excluded_branches_set
