@@ -435,9 +435,6 @@ class DeleteMergedBranches:
         if not self._confirmation.confirmed(description):
             return
 
-        for remote_name in sorted_remotes:
-            self._git.update_and_prune_remote(remote_name)
-
     def detect_stale_remotes(self, enabled_remotes, required_target_branches):
         sorted_remotes = sorted(set(enabled_remotes))
         if not sorted_remotes:
