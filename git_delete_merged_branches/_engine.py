@@ -548,7 +548,7 @@ class DeleteMergedBranches:
         else:
             excluded_branches_set = set()
 
-        excluded_branches_set |= set(self.find_excluded_branches(git_config)) & existing_branches
+        excluded_branches_set |= set(self.find_excluded_branches(git_config)) | existing_branches
 
         # The inclusion patterns are meant to work in logical conjunction ("and") but an empty
         # list should not exclude any branches.  So we'll add any existing branch to the exclusion
