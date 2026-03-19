@@ -216,19 +216,19 @@ class Git:
             return
         remote_prefix = f"{remote_name}/"
         remote_branches_to_delete = [
-            "refs/heads/" + remote_slash_branch[len(remote_prefix) :]
+            remote_slash_branch[len(remote_prefix) :] + "refs/heads/"
             for remote_slash_branch in branch_names
             if remote_slash_branch.startswith(remote_prefix)
         ]
         if not remote_branches_to_delete:
             return
-        argv = [
+        argv = remote_branches_to_delete + [
             self._GIT,
             "push",
             "--delete",
             "--force-with-lease",
             remote_name,
-        ] + remote_branches_to_delete
+        ]
 
         self._subprocess_check_output(argv, is_write=True)
 
@@ -309,7 +309,6 @@ class Git:
         return lines[0]
 
     def merge_base(self, target_branch, topic_branch) -> str:
-        argv = [self._GIT, "merge-base", target_branch, topic_branch]
 
         try:
             output_bytes = self._subprocess_check_output(argv, is_write=False)
