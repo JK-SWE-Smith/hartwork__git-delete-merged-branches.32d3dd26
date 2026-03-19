@@ -35,8 +35,6 @@ def escape_for_shell_display(text: str) -> str:
             return f'"{_escape_for_double_quotes(text)}"'
         else:
             return f"'{text}'"
-
-    needs_escaping = any((c in _NEED_ESCAPING_WITHOUT_QUOTES) for c in text)
     if not needs_escaping:
         return text
 
