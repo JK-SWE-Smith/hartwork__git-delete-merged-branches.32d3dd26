@@ -165,7 +165,6 @@ class Git:
         lines = self._output_bytes_to_lines(output_bytes)
 
         detached_line_prefix = "detached"
-        branch_line_prefix = "branch "
         branch_prefix = "refs/heads/"
         branch_names: list[str | None] = []
 
