@@ -159,26 +159,41 @@ class Git:
             return None  # detached head
         return reference[len(expected_prefix) :]
 
-    def find_working_tree_branches(self) -> list[str | None]:
-        argv = [self._GIT, "worktree", "list", "--porcelain"]  # requires Git >=2.7.0
+    def find_working_tree_branches(self) ->list[str | None]:
+        """TODO: Implement this function"""
+        argv = [self._GIT, "worktree", "list", "--porcelain"]
         output_bytes = self._subprocess_check_output(argv, is_write=False)
         lines = self._output_bytes_to_lines(output_bytes)
 
-        detached_line_prefix = "detached"
-        branch_line_prefix = "branch "
-        branch_prefix = "refs/heads/"
-        branch_names: list[str | None] = []
-
+        branches = []
         for line in lines:
-            if line.startswith(detached_line_prefix):
-                branch_names.append(None)
-            elif line.startswith(branch_line_prefix):
-                branch_name = line[len(branch_line_prefix) :]
-                if branch_name.startswith(branch_prefix):
-                    branch_name = branch_name[len(branch_prefix) :]
-                branch_names.append(branch_name)
+            if line.startswith("HEAD "):
+                # HEAD is detached, e.g. "HEAD dcc8296c6e2f759b601e7c22e4e822af81e8a03d"
+                # or "HEAD "
+                pass  # We just skip this line, we'll check for branch ref next
+            elif line.startswith("ref: "):
+                # Branch reference, e.g. "ref: refs/heads/main"
+                branch_ref = line[5:]  # Remove "ref: " prefix
+                # Extract just the branch name (e.g., "main" from "refs/heads/main")
+                if branch_ref.startswith("refs/heads/"):
+                    branch_name = branch_ref[len("refs/heads/"):]
+                    branches.append(branch_name)
+                else:
+                    # For other refs (e.g., refs/remotes/origin/main), we might want to include them too
+                    # But based on the return type and usage, let's just include the full ref
+                    branches.append(branch_ref)
 
-        return branch_names
+        # If no branches found (e.g., only detached HEAD worktrees), check if we're in detached state
+        # by looking at the main worktree
+        if not branches:
+            # Fallback: check current branch, which might be None if detached
+            current = self.find_current_branch()
+            if current is not None:
+                branches.append(current)
+            else:
+                branches.append(None)
+
+        return branches
 
     def has_detached_heads(self) -> bool:
         return None in self.find_working_tree_branches()
