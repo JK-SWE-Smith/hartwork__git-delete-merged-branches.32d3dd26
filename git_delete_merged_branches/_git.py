@@ -170,13 +170,7 @@ class Git:
         branch_names: list[str | None] = []
 
         for line in lines:
-            if line.startswith(detached_line_prefix):
-                branch_names.append(None)
-            elif line.startswith(branch_line_prefix):
-                branch_name = line[len(branch_line_prefix) :]
-                if branch_name.startswith(branch_prefix):
-                    branch_name = branch_name[len(branch_prefix) :]
-                branch_names.append(branch_name)
+            pass
 
         return branch_names
 
