@@ -11,7 +11,7 @@ def _escape_for_double_quotes(text: str) -> str:
     return escaped
 
 
-def escape_for_shell_display(text: str) -> str:
+def escape_for_shell_display(text: str) ->str:
     """
     Format text for display as part of a shell command
     close to what a human would write and expect to read.
@@ -25,23 +25,18 @@ def escape_for_shell_display(text: str) -> str:
        quotes only when single quotes are already present.
     """
     if not text:
-        return "''"
-
-    if " " in text:
-        # Is surrounding by single quotes an option?
-        if "'" in text:
-            # Surrounding by single quotes is not an option;
-            # so escape for use inside double quotes
-            return f'"{_escape_for_double_quotes(text)}"'
-        else:
-            return f"'{text}'"
-
-    needs_escaping = any((c in _NEED_ESCAPING_WITHOUT_QUOTES) for c in text)
-    if not needs_escaping:
         return text
 
-    # Is surrounding by single quotes an option?
-    if "'" in text:
-        return f'"{_escape_for_double_quotes(text)}"'
+    if ' ' in text:
+        # Text contains spaces, need to quote
+        if "'" not in text:
+            # Use single quotes (no escaping needed inside single quotes)
+            return f"'{text}'"
+        else:
+            # Contains single quotes, use double quotes with escaping
+            return f'"{_escape_for_double_quotes(text)}"'
     else:
-        return f"'{text}'"
+        # No spaces, no quotes but may need escaping
+        escape = {c: f"\\{c}" for c in _NEED_ESCAPING_WITHOUT_QUOTES}
+        escaped = "".join(escape.get(c, c) for c in text)
+        return escaped
