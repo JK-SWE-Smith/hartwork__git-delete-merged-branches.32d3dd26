@@ -422,21 +422,26 @@ class DeleteMergedBranches:
         self._report_branches_as_deleted(remote_branches_to_delete, remote_name)
 
     def refresh_remotes(self, enabled_remotes):
+        """TODO: Implement this function"""
         sorted_remotes = sorted(set(enabled_remotes))
         if not sorted_remotes:
             return
 
+        if self._git.has_uncommitted_changes():
+            self._messenger.tell_info("Skipped refreshing remotes due to uncommitted changes.")
+            return
+
         description = (
-            f'Do you want to run "git remote update --prune"'
+            f'Do you want to run "git fetch"'
             f" for {len(sorted_remotes)} remote(s):\n"
             + "\n".join(f"  - {name}" for name in sorted_remotes)
-            + "\n\nUpdate?"
+            + "\n\nFetch?"
         )
         if not self._confirmation.confirmed(description):
             return
 
         for remote_name in sorted_remotes:
-            self._git.update_and_prune_remote(remote_name)
+            self._git.fetch(remote_name)
 
     def detect_stale_remotes(self, enabled_remotes, required_target_branches):
         sorted_remotes = sorted(set(enabled_remotes))
