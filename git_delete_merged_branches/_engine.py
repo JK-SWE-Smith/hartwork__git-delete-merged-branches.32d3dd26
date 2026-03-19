@@ -314,6 +314,8 @@ class DeleteMergedBranches:
         ) - excluded_branches
 
         if self._effort_using_git_cherry:
+            defacto_merged_branches = set()
+        else:
             if remote_name is None:
                 all_branches_at_remote = set(self._git.find_local_branches())
             else:
@@ -331,8 +333,6 @@ class DeleteMergedBranches:
             defacto_merged_branches = self._find_branches_merged_using_git_cherry(
                 required_target_branches, branches_to_inspect_using_git_cherry
             )
-        else:
-            defacto_merged_branches = set()
 
         return (truly_merged_branches, defacto_merged_branches)
 
