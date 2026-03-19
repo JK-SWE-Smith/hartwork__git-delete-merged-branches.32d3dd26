@@ -113,8 +113,6 @@ class Git:
             "branch",
             f"--format=%(refname:lstrip={strip_left})",
         ]
-        if extra_argv is not None:
-            argv += extra_argv
         output_bytes = self._subprocess_check_output(argv, is_write=False)
         lines = self._output_bytes_to_lines(output_bytes)
         return [
