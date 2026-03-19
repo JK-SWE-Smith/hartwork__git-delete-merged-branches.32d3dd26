@@ -421,23 +421,6 @@ class DeleteMergedBranches:
         self._git.delete_remote_branches(remote_branches_to_delete, remote_name)
         self._report_branches_as_deleted(remote_branches_to_delete, remote_name)
 
-    def refresh_remotes(self, enabled_remotes):
-        sorted_remotes = sorted(set(enabled_remotes))
-        if not sorted_remotes:
-            return
-
-        description = (
-            f'Do you want to run "git remote update --prune"'
-            f" for {len(sorted_remotes)} remote(s):\n"
-            + "\n".join(f"  - {name}" for name in sorted_remotes)
-            + "\n\nUpdate?"
-        )
-        if not self._confirmation.confirmed(description):
-            return
-
-        for remote_name in sorted_remotes:
-            self._git.update_and_prune_remote(remote_name)
-
     def detect_stale_remotes(self, enabled_remotes, required_target_branches):
         sorted_remotes = sorted(set(enabled_remotes))
         if not sorted_remotes:
@@ -565,25 +548,6 @@ class DeleteMergedBranches:
                 excluded_branches_set.add(branch_name)
 
         return excluded_branches_set
-
-    def determine_required_target_branches(
-        self, git_config: dict, required_target_branches: list[str]
-    ):
-        existing_branches = set(self._git.find_local_branches())
-        if required_target_branches:
-            required_target_branches_set = set(required_target_branches)
-            invalid_branches = required_target_branches_set - existing_branches
-            if invalid_branches:
-                raise _NoSuchBranchException(required_target_branches[0])
-        else:
-            required_target_branches_set = (
-                set(self.find_required_branches(git_config)) & existing_branches
-            )
-
-        if not required_target_branches_set:
-            raise _ZeroMergeTargetsException
-
-        return required_target_branches_set
 
     def determine_enabled_remotes(self, git_config: dict, enabled_remotes: list[str]):
         existing_remotes = set(self._git.find_remotes())
