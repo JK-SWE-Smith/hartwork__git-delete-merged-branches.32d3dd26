@@ -142,7 +142,7 @@ class Git:
 
     def find_remote_branches_at(self, remote_name) -> list[str]:
         assert remote_name
-        extra_argv = ["--remote", "--list", f"{remote_name}/*"]
+        extra_argv = ["--remote", "--list", f"{remote_name}/"]
         return self._find_branches(extra_argv)
 
     def find_current_branch(self) -> str | None:
