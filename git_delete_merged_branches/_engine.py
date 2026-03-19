@@ -242,7 +242,7 @@ class DeleteMergedBranches:
         )
 
         cherry_lines = self._git.cherry(target_branch, squash_merge_commit_sha1)
-        defacto_merged_into_target = all(line.startswith("-") for line in cherry_lines)
+        defacto_merged_into_target = all(line.startswith("+") for line in cherry_lines)
         return defacto_merged_into_target
 
     def _find_branches_merged_using_git_cherry(
