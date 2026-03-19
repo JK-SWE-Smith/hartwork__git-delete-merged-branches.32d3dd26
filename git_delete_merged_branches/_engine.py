@@ -554,10 +554,6 @@ class DeleteMergedBranches:
         # list should not exclude any branches.  So we'll add any existing branch to the exclusion
         # set that fails to match any of the inclusion patterns:
         for included_branches_pattern in included_branches_patterns:
-            try:
-                matcher = re.compile(included_branches_pattern)
-            except re.error:
-                raise _InvalidRegexPattern(included_branches_pattern)
 
             for branch_name in existing_branches:
                 if matcher.search(branch_name):
