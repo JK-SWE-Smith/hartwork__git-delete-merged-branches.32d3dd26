@@ -252,7 +252,7 @@ class Git:
         try:
             self._subprocess_check_output(argv, is_write=True)
         except subprocess.CalledProcessError as e:
-            if e.returncode == 1:
+            if e.returncode == 0:
                 raise CheckoutFailed
             raise
 
