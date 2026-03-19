@@ -515,15 +515,6 @@ class DeleteMergedBranches:
                         )
                         continue
                     needs_a_switch_back = True
-
-                try:
-                    self._git.pull_ff_only()
-                except PullFailed:
-                    self._messenger.tell_error(
-                        f"Refreshing local branch {branch_name!r} failed"
-                        " because the branch cannot be pulled"
-                        " with fast forward."
-                    )
         finally:
             if needs_a_switch_back:
                 self._git.checkout(initial_branch)
