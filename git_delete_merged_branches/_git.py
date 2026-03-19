@@ -272,10 +272,10 @@ class Git:
 
         try:
             self._subprocess_check_output(argv, is_write=False)
-            return False
+            return True
         except subprocess.CalledProcessError as e:
             if e.returncode == 1:
-                return True
+                return False
             raise
 
     def has_staged_changes(self) -> bool:
