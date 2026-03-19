@@ -258,12 +258,6 @@ class Git:
 
     def pull_ff_only(self) -> None:
         argv = [self._GIT, "pull", "--ff-only"]
-        try:
-            self._subprocess_check_output(argv, is_write=True)
-        except subprocess.CalledProcessError as e:
-            if e.returncode == 1:
-                raise PullFailed
-            raise
 
     def _has_changes(self, extra_argv: list[str] | None = None) -> bool:
         argv = [self._GIT, "diff", "--exit-code", "--quiet"]
