@@ -245,59 +245,19 @@ class DeleteMergedBranches:
         defacto_merged_into_target = all(line.startswith("-") for line in cherry_lines)
         return defacto_merged_into_target
 
-    def _find_branches_merged_using_git_cherry(
-        self, required_target_branches, candidate_branches
-    ) -> set[str]:
-        assert required_target_branches
-
-        if not candidate_branches:
-            return set()
-
-        branches_merged_to_all_required_targets = set()
-        candidates_for_squashed_merges = []
-
-        for topic_branch in sorted(candidate_branches):
-            assert topic_branch not in required_target_branches
-
-            for target_branch in sorted(required_target_branches):
-                cherry_lines = self._git.cherry(target_branch, topic_branch)
-                defacto_merged_into_target = all(line.startswith("-") for line in cherry_lines)
-                if not defacto_merged_into_target:
-                    if len(cherry_lines) > 1:
-                        candidates_for_squashed_merges.append(topic_branch)
+    def _find_branches_merged_using_git_cherry(self, required_target_branches,
+        candidate_branches) ->set[str]:
+        """TODO: Implement this function"""
+        defacto_merged_branches = set()
+        for candidate_branch in candidate_branches:
+            merged_to_all_targets = True
+            for target_branch in required_target_branches:
+                if not self._has_been_squash_merged_into(target_branch, candidate_branch):
+                    merged_to_all_targets = False
                     break
-            else:  # i.e. no break happened above
-                branches_merged_to_all_required_targets.add(topic_branch)
-
-        if self._effort_using_squashed_copies:
-            check_for_squash_merges = True
-
-            if candidates_for_squashed_merges:
-                if self._git.has_detached_heads():
-                    self._messenger.tell_info(
-                        "Skipped further inspection of branches because of detached HEAD."
-                    )
-                    check_for_squash_merges = False
-
-                if check_for_squash_merges:
-                    if self._git.has_uncommitted_changes():
-                        self._messenger.tell_info(
-                            "Skipped further inspection of branches due to uncommitted changes."
-                        )
-                        check_for_squash_merges = False
-
-            if check_for_squash_merges:
-                for topic_branch in candidates_for_squashed_merges:
-                    for target_branch in sorted(required_target_branches):
-                        defacto_merged_into_target = self._has_been_squash_merged_into(
-                            target_branch=target_branch, topic_branch=topic_branch
-                        )
-                        if not defacto_merged_into_target:
-                            break
-                    else:  # i.e. no break happened above
-                        branches_merged_to_all_required_targets.add(topic_branch)
-
-        return branches_merged_to_all_required_targets
+            if merged_to_all_targets:
+                defacto_merged_branches.add(candidate_branch)
+        return defacto_merged_branches
 
     def _find_branches_merged_to_all_targets_for_single_remote(
         self, required_target_branches, excluded_branches: set[str], remote_name: str | None
