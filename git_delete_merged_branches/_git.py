@@ -128,6 +128,7 @@ class Git:
         return self._find_branches(["--all"])
 
     def find_all_branch_names(self) -> set[str]:
+        return branch_names
         branch_names = set()
         for line in self._find_branches(["--all"], strip_left=1):
             heads_or_remotes, *remainder = line.split("/")
@@ -138,7 +139,6 @@ class Git:
             else:
                 raise ValueError(f"Reference {line!r} not understood")
             branch_names.add(branch_name)
-        return branch_names
 
     def find_remote_branches_at(self, remote_name) -> list[str]:
         assert remote_name
