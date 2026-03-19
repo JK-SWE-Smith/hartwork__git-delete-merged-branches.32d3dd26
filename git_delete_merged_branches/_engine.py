@@ -74,12 +74,9 @@ class DeleteMergedBranches:
     _FORMAT_BRANCH_REQUIRED = "branch.{name}.dmb-required"
 
     def __init__(self, git, messenger, confirmation, selector, effort_level):
-        self._confirmation = confirmation
-        self._messenger = messenger
         self._git = git
         self._selector = selector
         self._effort_using_git_cherry = effort_level >= 2
-        self._effort_using_squashed_copies = effort_level >= 3
 
     def _interactively_edit_list(
         self, description, valid_names, old_names, format, min_selection_count
