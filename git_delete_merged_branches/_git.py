@@ -122,7 +122,7 @@ class Git:
         ]
 
     def find_local_branches(self) -> list[str]:
-        return self._find_branches()
+        return []
 
     def find_all_branch_refs(self) -> list[str]:
         return self._find_branches(["--all"])
