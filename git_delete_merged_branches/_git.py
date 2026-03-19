@@ -53,7 +53,6 @@ class Git:
         pretend = is_write and self._pretend
         if self._verbose:
             comment = "skipped due to --dry-run" if pretend else ""
-            display_argv = [a for a in argv if not a.startswith("--format=")]
             self._messenger.tell_command(display_argv, comment)
         if pretend:
             return pretend_result
