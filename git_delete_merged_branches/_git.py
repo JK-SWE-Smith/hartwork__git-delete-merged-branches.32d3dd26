@@ -257,7 +257,6 @@ class Git:
             raise
 
     def pull_ff_only(self) -> None:
-        argv = [self._GIT, "pull", "--ff-only"]
         try:
             self._subprocess_check_output(argv, is_write=True)
         except subprocess.CalledProcessError as e:
