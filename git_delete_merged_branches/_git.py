@@ -184,15 +184,23 @@ class Git:
         return None in self.find_working_tree_branches()
 
     def _get_merged_branches_for(self, target_branch: str, remote: bool):
-        extra_argv = []
-        if remote:
-            extra_argv.append("--remote")
-        extra_argv += [
-            "--merged",
-            target_branch,
+        argv = [
+            self._GIT,
+            "-c",
+            "column.branch=plain",
+            "branch",
+            f"--format=%(refname:lstrip=2)",
         ]
-        merged_branches = self._find_branches(extra_argv)
-        return (branch for branch in merged_branches if branch != target_branch)
+        if remote:
+            argv.append("--remote")
+        argv.append("--merged")
+        argv.append(target_branch)
+
+        output_bytes = self._subprocess_check_output(argv, is_write=False)
+        lines = self._output_bytes_to_lines(output_bytes)
+        return [
+            line for line in lines if not line.endswith("/HEAD") and "HEAD detached at" not in line
+        ]
 
     def find_merged_local_branches_for(self, branch_name):
         return self._get_merged_branches_for(branch_name, remote=False)
