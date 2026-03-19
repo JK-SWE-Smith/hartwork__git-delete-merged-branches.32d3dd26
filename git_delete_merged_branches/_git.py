@@ -128,7 +128,6 @@ class Git:
         return self._find_branches(["--all"])
 
     def find_all_branch_names(self) -> set[str]:
-        branch_names = set()
         for line in self._find_branches(["--all"], strip_left=1):
             heads_or_remotes, *remainder = line.split("/")
             if heads_or_remotes == "heads":
