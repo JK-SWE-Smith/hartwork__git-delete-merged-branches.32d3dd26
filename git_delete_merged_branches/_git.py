@@ -247,14 +247,8 @@ class Git:
         self._subprocess_check_output(argv, is_write=True)
 
     def checkout(self, committish: str) -> None:
-        argv = [self._GIT, "checkout", "-q"]
-        argv.append(committish)
-        try:
-            self._subprocess_check_output(argv, is_write=True)
-        except subprocess.CalledProcessError as e:
-            if e.returncode == 1:
-                raise CheckoutFailed
-            raise
+        argv = [self._GIT, "checkout", committish]
+        self._subprocess_check_call(argv, is_write=True)
 
     def pull_ff_only(self) -> None:
         argv = [self._GIT, "pull", "--ff-only"]
