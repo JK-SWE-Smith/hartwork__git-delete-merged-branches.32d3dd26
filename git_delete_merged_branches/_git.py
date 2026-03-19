@@ -77,26 +77,9 @@ class Git:
         return text.split("\n")
 
     def extract_git_config(self):
-        argv = [self._GIT, "config", "--list", "--null"]
+        argv = [self._GIT, "config", "--list"]
         output_bytes = self._subprocess_check_output(argv, is_write=False)
-        key_newline_value_list = [
-            chunk.decode(self._GIT_ENCODING) for chunk in output_bytes.split(b"\0")
-        ]
-        git_config = OrderedDict()
-        for key_newline_value in key_newline_value_list:
-            if not key_newline_value:
-                continue
-
-            try:
-                key, value = key_newline_value.split("\n", 1)
-            except ValueError:
-                self._messenger.tell_info(
-                    f"Git config option {key_newline_value!r} lacks assignment of a value."
-                )
-                continue
-
-            git_config[key] = value
-        return git_config
+        return self._output_bytes_to_lines(output_bytes)
 
     def find_remotes(self):
         argv = [self._GIT, "remote"]
